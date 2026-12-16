@@ -1,4 +1,4 @@
-<p align="center"><img src="app-icon.png" width="128" alt="Ícone do Pitaya Editor"></p>
+<p align="center"><img src="public/splash.jpg" width="800" alt="Pitaya Editor, por Rpjunior"></p>
 
 # Pitaya Editor
 
@@ -15,6 +15,24 @@ Para levar as músicas prontas no celular, use o [Pitaya Player](../../../pitaya
 - **Editor de partes**: renomear, dividir, juntar e arrastar.
 - **Saída de cada som**: por exemplo, metrônomo e voz guia só para os músicos.
 - **Arquivo `.pitaya`**: a música inteira num arquivo só, para levar a outro PC ou ao celular.
+
+## Telas
+
+**A música aberta**, com as partes, o volume geral e as faixas separadas:
+
+![Música aberta no Pitaya Editor, com as partes coloridas e o volume de cada faixa](docs/musica.png)
+
+**Editar partes**: nome e começo de cada parte da música:
+
+![Lista de partes da música, com botões para mover, juntar e ouvir](docs/partes.png)
+
+**Preparar música**: escolha o arquivo e o Pitaya faz o resto:
+
+![Janela Preparar música, com o campo do arquivo e os campos opcionais de BPM e número de partes](docs/preparar.png)
+
+**Tela inicial**, com a biblioteca:
+
+![Tela inicial do Pitaya Editor, com a biblioteca à esquerda](docs/inicio.png)
 
 ## Instalar no Windows
 
