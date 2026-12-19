@@ -70,6 +70,7 @@ async fn carregar_musica(
     let parada = || "O motor de áudio parou.".to_string();
     tx.send(Cmd::Load(Arc::new(c.song))).map_err(|_| parada())?;
     tx.send(Cmd::Cues(c.cues)).map_err(|_| parada())?;
+    tx.send(Cmd::Contagem(c.contagem)).map_err(|_| parada())?;
     Ok(c.info)
 }
 
@@ -255,6 +256,12 @@ fn abrir_pasta(caminho: String) -> Result<(), String> {
 #[tauri::command(async)]
 fn abrir_link(url: String) -> Result<(), String> {
     sistema::abrir_link(&url)
+}
+
+/// Abre o site oficial no navegador. O endereço é fixo aqui, nunca vem da tela.
+#[tauri::command(async)]
+fn abrir_site() -> Result<(), String> {
+    sistema::abrir_link("https://github.com/rpjuniordev/pitaya-editor")
 }
 
 #[derive(Serialize)]
@@ -490,6 +497,7 @@ pub fn run() {
             ambiente,
             comecar,
             abrir_link,
+            abrir_site,
             abrir_pasta,
             escolher_biblioteca,
             arquivo_inicial,

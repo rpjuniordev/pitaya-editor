@@ -58,6 +58,9 @@ export function iniciarSobre(versao: string, tornarArrastavel: (dlg: HTMLDialogE
     invoke("abrir_link", { url: a.getAttribute("href") }).catch((e) => { $("sobreMsg").textContent = String(e); });
   });
   texto.addEventListener("auxclick", (ev) => ev.preventDefault());
+  $("sobreSite").addEventListener("click", () => {
+    invoke("abrir_site").catch((e) => { $("sobreMsg").textContent = String(e); });
+  });
   $("sobreFechar").addEventListener("click", () => dlg.close());
   $("abrirSobre").addEventListener("click", () => { mostrar("licenca"); dlg.showModal(); });
   tornarArrastavel(dlg, $("sobreTopo"));

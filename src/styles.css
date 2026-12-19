@@ -292,10 +292,21 @@ input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:focus-visib
 
 /* ---------- sobre o programa ---------- */
 .lista { flex: 1; min-height: 0; }
-.sobre { align-self: flex-start; color: var(--suave); }
+.rodape { display: flex; flex-direction: column; gap: 8px; }
+.pilula { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 16px; background: transparent; border: 1px solid var(--rosa); border-radius: 999px; color: var(--rosa); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.12s; }
+.pilula:hover { background: rgba(255, 0, 127, 0.14); }
+.pilula svg { flex: none; width: 16px; height: 16px; }
+.pilula.neutra { border-color: var(--borda); color: var(--texto); font-weight: 400; }
+.pilula.neutra:hover { border-color: var(--rosa); background: transparent; }
+.pilula.neutra svg { color: var(--rosa); }
+.rodape .pilula { justify-content: flex-start; white-space: nowrap; } /* ícones e textos na mesma coluna */
+.sobre-app { display: flex; align-items: center; gap: 12px; }
+.sobre-app svg { width: 44px; height: 44px; flex: none; }
+.autoria { border-left: 3px solid var(--rosa); background: var(--fundo); border-radius: 0 var(--raio) var(--raio) 0; padding: 10px 14px; line-height: 1.5; }
+.prep-corpo .ligacao { font-size: 13px; }
 .prep.largo { width: min(720px, calc(100vw - 32px)); }
 .abas { display: flex; gap: 8px; }
-.sobre-texto { height: min(340px, calc(100vh - 290px)); overflow: auto; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px 14px; font-size: 13px; }
+.sobre-texto { height: clamp(110px, calc(100vh - 520px), 340px); overflow: auto; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px 14px; font-size: 13px; }
 .sobre-texto:focus { outline: none; }
 .sobre-texto pre { margin: 0; white-space: pre-wrap; font-family: "Roboto Mono", monospace; font-size: 12px; line-height: 1.6; }
 .sobre-texto h3 { margin: 0 0 8px; font-size: 16px; }
@@ -304,3 +315,12 @@ input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:focus-visib
 .sobre-texto table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .sobre-texto th, .sobre-texto td { text-align: left; vertical-align: top; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--borda); overflow-wrap: anywhere; }
 .sobre-texto a { color: #ff7ab8; }
+
+/* ---------- apoie o Pitaya ---------- */
+.apoio-pix { display: flex; align-items: center; gap: 20px; }
+.apoio-qr { flex: none; width: 184px; height: 184px; padding: 4px; background: #fff; border-radius: var(--raio); }
+.apoio-qr svg { display: block; width: 100%; height: 100%; }
+.apoio-dados { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.apoio-dados code { color: var(--rosa); background: none; padding: 0; overflow-wrap: anywhere; user-select: all; }
+.apoio-fim { align-items: center; justify-content: space-between; font-size: 13px; }
+@media (max-width: 520px) { .apoio-pix { flex-direction: column; align-items: stretch; } .apoio-qr { align-self: center; } }

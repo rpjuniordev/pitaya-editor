@@ -4,6 +4,9 @@
 
 Programa para **ensaiar e tocar ao vivo** com as faixas da música separadas, metrônomo e uma voz que avisa a próxima parte. É gratuito, de código aberto e todo em português.
 
+> **Aviso de autoria:** Pitaya © 2026 Ronaldo Jr (rpjuniordev). A versão oficial e gratuita
+> está só em **[github.com/rpjuniordev/pitaya-editor](https://github.com/rpjuniordev/pitaya-editor)**. Se te cobraram pelo Pitaya, você pagou por algo gratuito.
+
 Para levar as músicas prontas no celular, use o [Pitaya Player](../../../pitaya-player) (Android).
 
 ## O que ele faz
@@ -11,7 +14,7 @@ Para levar as músicas prontas no celular, use o [Pitaya Player](../../../pitaya
 - **Prepara a música** a partir de um arquivo de áudio: separa bateria, baixo, voz e outros instrumentos, encontra o BPM e sugere as partes.
 - **Mixer**: volume, solo e mudo em cada faixa, mais um volume geral.
 - **Metrônomo** alinhado à música, com contagem inicial e ajuste do tempo 1.
-- **Voz guia** que anuncia a próxima parte (verso, refrão, ponte...).
+- **Voz guia** que anuncia a próxima parte (verso, refrão, ponte...) e fala a contagem de entrada.
 - **Editor de partes**: renomear, dividir, juntar e arrastar.
 - **Saída de cada som**: por exemplo, metrônomo e voz guia só para os músicos.
 - **Arquivo `.pitaya`**: a música inteira num arquivo só, para levar a outro PC ou ao celular.
@@ -88,6 +91,14 @@ npm run tauri build
 
 Nenhuma música acompanha o Pitaya. Use apenas músicas que você tem o direito de usar.
 
+## Apoie o Pitaya
+
+O Pitaya é gratuito e sempre vai ser. Se ele te ajudou, você pode apoiar o desenvolvimento
+com qualquer valor pelo Pix, no botão **Apoie o Pitaya** (no fim da barra lateral, logo abaixo de
+"Sobre o Pitaya Editor") ou na tela **Sobre**. É voluntário e não libera nenhuma função extra: é só um obrigado.
+
 ## Licença
 
 [MIT](LICENSE), por Rpjunior. Os projetos usados estão em [CREDITOS.md](CREDITOS.md).
+
+Vozes guia: Rpjunior. Os áudios (`src-tauri/vozes`) ficam fora da licença MIT do código.

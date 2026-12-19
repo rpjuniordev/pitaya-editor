@@ -14,6 +14,7 @@ Ele só existe por causa dos projetos abaixo. Cada um continua sob a própria li
 | cpal (saída de som) | https://github.com/RustAudio/cpal | Apache-2.0 |
 | trash (Lixeira) | https://github.com/Byron/trash-rs | MIT |
 | winreg | https://github.com/gentoo90/winreg-rs | MIT |
+| qrcode-generator 2.0.4 (desenho do QR Code Pix), © Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator | MIT |
 | Vite e TypeScript (só para compilar) | https://vite.dev e https://www.typescriptlang.org | MIT e Apache-2.0 |
 
 ## Fontes e vozes
@@ -22,7 +23,7 @@ Ele só existe por causa dos projetos abaixo. Cada um continua sob a própria li
 |---|---|---|
 | Poppins | https://github.com/itfoundry/Poppins | SIL OFL 1.1 (texto em `src/fonts/LICENSE-Poppins.txt`) |
 | Roboto Mono | https://github.com/googlefonts/robotomono | SIL OFL 1.1 (texto em `src/fonts/LICENSE-RobotoMono.txt`) |
-| Vozes guia (`src-tauri/vozes`) | geradas com o Kokoro-82M, voz Dora (`pf_dora`): https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 |
+| Vozes guia (`src-tauri/vozes`) | Rpjunior | do autor; os áudios ficam fora da licença MIT do código |
 
 ## Preparo das músicas (Python)
 

@@ -111,6 +111,8 @@ pub struct Carregada {
     pub song: Song,
     pub info: InfoMusica,
     pub cues: Vec<Cue>,
+    /// Falas "1, 2, 3, 4" da contagem; vazio se faltar alguma.
+    pub contagem: Vec<Arc<Vec<f32>>>,
 }
 
 fn ler_template(pasta: &Path) -> Result<TemplateArq, String> {
@@ -201,6 +203,24 @@ fn reamostrar_estereo(dados: &[f32], de: u32) -> Vec<f32> {
     out
 }
 
+/// Deixa todas as vozes no mesmo volume percebido: nível médio da fala em -16 dB,
+/// sem o pico passar de 0,9. Só pelo pico, falas curtas como "um" saltavam das outras.
+fn nivelar_voz(dados: &mut [f32]) {
+    const NIVEL: f32 = 0.158;
+    let pico = dados.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+    if pico <= 1e-4 {
+        return;
+    }
+    // o silêncio entre as sílabas e no fim não conta
+    let (soma, n) = dados
+        .iter()
+        .filter(|v| v.abs() > 0.011 * pico)
+        .fold((0.0f64, 0u32), |(s, n), v| (s + (*v as f64).powi(2), n + 1));
+    let medio = (soma / n.max(1) as f64).sqrt() as f32;
+    let g = (0.9 / pico).min(NIVEL / medio);
+    dados.iter_mut().for_each(|v| *v *= g);
+}
+
 pub fn carregar_vozes(dir: &Path) -> Result<HashMap<String, Arc<Vec<f32>>>, String> {
     if !dir.is_dir() {
         return Err(format!(
@@ -223,11 +243,7 @@ pub fn carregar_vozes(dir: &Path) -> Result<HashMap<String, Arc<Vec<f32>>>, Stri
         };
         let (dados, taxa) = decodificar(&p)?;
         let mut dados = reamostrar_estereo(&dados, taxa);
-        let pico = dados.iter().fold(0.0f32, |m, v| m.max(v.abs()));
-        if pico > 1e-4 {
-            let g = 0.9 / pico;
-            dados.iter_mut().for_each(|v| *v *= g);
-        }
+        nivelar_voz(&mut dados);
         mapa.insert(chave, Arc::new(dados));
     }
     Ok(mapa)
@@ -260,6 +276,15 @@ fn juntar_vozes(dirs: &[PathBuf]) -> (HashMap<String, Arc<Vec<f32>>>, Option<Str
     }
     let aviso = if mapa.is_empty() { erro } else { None };
     (mapa, aviso)
+}
+
+/// um.wav, dois.wav, tres.wav e quatro.wav (só números no nome não serviriam: ver `chave_clip`).
+fn falas_contagem(clips: &HashMap<String, Arc<Vec<f32>>>) -> Vec<Arc<Vec<f32>>> {
+    ["um", "dois", "tres", "quatro"]
+        .iter()
+        .map(|n| clips.get(*n).cloned())
+        .collect::<Option<_>>()
+        .unwrap_or_default()
 }
 
 /// Um aviso de voz por parte, começando `antecedencia` batidas antes da entrada da parte.
@@ -349,6 +374,7 @@ pub fn carregar(pasta: &Path) -> Result<Carregada, String> {
         avisos.push("o tempo 1 do compasso ficou incerto na análise. Ligue o Acento e, se cair no tempo errado, ajuste nas setas do Tempo 1.".into());
     }
     let cues = montar_cues(&t.partes, &t.batidas_s, t.guia.antecedencia_batidas, &clips);
+    let contagem = falas_contagem(&clips);
     let picos = calcular_picos(&song, 800);
 
     let info = InfoMusica {
@@ -369,7 +395,7 @@ pub fn carregar(pasta: &Path) -> Result<Carregada, String> {
         avisos,
         picos,
     };
-    Ok(Carregada { song, info, cues })
+    Ok(Carregada { song, info, cues, contagem })
 }
 
 /// Grava as partes editadas no template.json (guarda uma cópia template.json.bak na 1ª vez).
@@ -676,6 +702,12 @@ mod testes {
         assert_eq!(cues0[0].time_s, 0.0);
     }
 
+    #[test]
+    fn falas_da_contagem_so_com_as_quatro() {
+        assert_eq!(falas_contagem(&clips(&["um", "dois", "tres", "quatro"])).len(), 4);
+        assert!(falas_contagem(&clips(&["um", "dois", "tres"])).is_empty());
+    }
+
     // -------------------------------------------------------------- picos
     #[test]
     fn picos_normalizados_e_com_tamanho_pedido() {
@@ -811,9 +843,13 @@ mod testes {
         assert_eq!(chaves, ["pre-refrao", "verso"]);
         let pr = &m["pre-refrao"];
         assert_eq!(pr.len(), 8 * 2, "22050 Hz -> 44100 Hz dobra os quadros");
-        let pico = pr.iter().fold(0.0f32, |a, v| a.max(v.abs()));
-        assert!((pico - 0.9).abs() < 1e-3, "pico normalizado em 0,9: {pico}");
-        assert!((m["verso"][0] - 0.9).abs() < 1e-3);
+        assert!((m["verso"][0] - 0.158).abs() < 1e-3, "fala cheia: nível médio em 0,158");
+
+        // fala fraca com um estalo: quem manda é o pico
+        let mut v = vec![0.01f32; 1000];
+        v[0] = 0.5;
+        nivelar_voz(&mut v);
+        assert!((v[0] - 0.9).abs() < 1e-3);
     }
 
     #[test]

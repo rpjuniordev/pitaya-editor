@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { iniciarApoio } from "./apoio";
 import { iniciarSobre } from "./sobre";
 
 interface Parte { nome: string; inicio_s: number; fim_s: number; confianca: number; inicio_compasso: number }
@@ -33,13 +34,18 @@ const ICONES = {
   ouvir: svg('<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/>', 14),
 };
 
-const NOMES_CHAVE = new Set(["intro", "verso", "pre-refrao", "refrao", "ponte", "instrumental", "solo", "final"]);
 /** Mesma regra do motor: "Pré-refrão 2" -> "pre-refrao". */
 function chaveNome(nome: string): string {
   return nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
     .replace(/[\d\s]+$/, "").replace(/\s+/g, "-");
 }
-const NOMES = ["Intro", "Verso", "Pré-refrão", "Refrão", "Ponte", "Instrumental", "Solo", "Final"];
+/** Nomes com voz guia (um .wav para cada em src-tauri/vozes), em ordem alfabética. */
+const NOMES = [
+  "Ataque", "Cresce", "Crescendo", "Desce o tom", "Final", "Grande pausa", "Instrumental", "Interlúdio",
+  "Intro", "Pausa", "Ponte", "Pós-refrão", "Pré-refrão", "Refrão", "Repete", "Saída", "Segura",
+  "Sobe o tom", "Solo", "Suave", "Última vez", "Verso",
+];
+const NOMES_CHAVE = new Set(NOMES.map(chaveNome));
 const WINDOWS = /Windows/i.test(navigator.userAgent);
 const LIXEIRA = WINDOWS ? "Lixeira do Windows" : "Lixeira";
 const GERENCIADOR = WINDOWS ? "Explorer" : "gerenciador de arquivos";
@@ -89,12 +95,22 @@ async function chamar<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 }
 
 // ---------------------------------------------------------------- biblioteca
+let listaNaTela = ""; // o que já está desenhado, para não refazer a lista à toa
+
+/** Ao voltar para a janela, mostra o que mudou na pasta (música copiada ou apagada à mão). */
+async function conferirBiblioteca() {
+  const base = baseAtual();
+  const itens = await invoke<ItemBiblioteca[]>("listar_biblioteca", { base }).catch(() => null);
+  if (itens && base === baseAtual() && JSON.stringify(itens) !== listaNaTela) await atualizarBiblioteca();
+}
+
 async function atualizarBiblioteca() {
   const base = baseAtual();
   localStorage.setItem("pitaya.base", base);
   const itens = await chamar<ItemBiblioteca[]>("listar_biblioteca", { base });
   const lista = $("lista");
   lista.replaceChildren();
+  listaNaTela = JSON.stringify(itens);
   if (!itens) return;
   if (itens.length === 0) {
     lista.append(h("li", { class: "vazio-lista" }, "Nenhuma música encontrada nesta pasta."));
@@ -1206,7 +1222,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const base = $<HTMLInputElement>("base");
   base.value = localStorage.getItem("pitaya.base") ?? basePadrao;
   base.addEventListener("change", atualizarBiblioteca);
-  $("atualizar").addEventListener("click", atualizarBiblioteca);
+  window.addEventListener("focus", () => void conferirBiblioteca());
   $("parar").innerHTML = ICONES.inicio;
   $("voltar").innerHTML = ICONES.menu;
   $("voltar").addEventListener("click", () => $("app").classList.remove("player-ativo"));
@@ -1275,7 +1291,7 @@ window.addEventListener("DOMContentLoaded", () => {
   void (async () => {
     const amb = await invoke<Ambiente>("ambiente").catch(() => null);
     const android = document.documentElement.classList.contains("android");
-    if (!android) iniciarSobre(amb?.versao ?? "", tornarArrastavel);
+    if (!android) { iniciarSobre(amb?.versao ?? "", tornarArrastavel); iniciarApoio(tornarArrastavel); }
     const primeiraVez = !WINDOWS && !android && !localStorage.getItem("pitaya.base");
     await definirBaseInicial(amb);
     if (!primeiraVez) await atualizarBiblioteca();
