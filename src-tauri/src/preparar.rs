@@ -5,7 +5,7 @@
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -135,7 +135,13 @@ pub fn detectar(base: &str, programa: Option<&Path>, salvos: Config) -> Config {
         }
         py.push(h.join("pitaya-env").join("Scripts").join("python.exe"));
         // Linux
-        for d in ["pitaya-env", ".local/share/pitaya-env", ".local/share/pitaya/pitaya-env", "Projetos/pitaya-env"] {
+        for d in [
+            "pitaya-env",
+            ".local/share/pitaya-env",
+            ".local/share/pitaya/pitaya-env",
+            ".local/share/pitaya-editor/pitaya-env",
+            "Projetos/pitaya-env",
+        ] {
             py.push(h.join(d).join("bin").join("python"));
         }
     }
@@ -164,6 +170,19 @@ fn pct_tqdm(linha: &str) -> Option<f32> {
     let i = linha.find("%|")?;
     let ini = linha[..i].rfind(|c: char| !c.is_ascii_digit() && c != '.').map(|k| k + 1).unwrap_or(0);
     linha[ini..i].trim().parse().ok()
+}
+
+/// Se o modelo do Demucs já foi baixado ao lado do pitaya-env (pasta `torch`, como na
+/// instalação do Linux), usa essa cópia e não vai à internet: o Demucs tentaria primeiro o
+/// Hugging Face a cada preparo, o que demora e falha sem rede. Sem essa pasta, nada muda.
+fn modelo_local(cmd: &mut Command, python: &Path) {
+    cmd.env("HF_HUB_DISABLE_TELEMETRY", "1");
+    let Some(env) = python.ancestors().find(|p| p.file_name().is_some_and(|n| n == "pitaya-env")) else { return };
+    let Some(torch) = env.parent().map(|p| p.join("torch")).filter(|p| p.is_dir()) else { return };
+    cmd.env("TORCH_HOME", &torch);
+    if torch.join("hub/checkpoints/955717e8-8726e21a.th").is_file() {
+        cmd.env("HF_HUB_OFFLINE", "1");
+    }
 }
 
 /// Aviso do site do modelo pedindo cadastro. Não é erro e só confunde quem lê.
@@ -225,6 +244,7 @@ impl Preparo {
         if let Some(d) = Path::new(&op.script).parent() {
             cmd.current_dir(d);
         }
+        modelo_local(&mut cmd, Path::new(&op.python));
         cmd.env("PYTHONUNBUFFERED", "1")
             .env("PYTHONIOENCODING", "utf-8")
             .env("PYTHONUTF8", "1")

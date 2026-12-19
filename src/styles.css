@@ -43,8 +43,9 @@ code { background: var(--painel2); padding: 1px 6px; border-radius: 4px; font-fa
 .ligacao { background: none; border: none; padding: 0; font-size: 12px; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ligacao:hover { color: var(--rosa); }
 .android .ligacao { display: none; }
-.campo #base:read-only { cursor: pointer; text-overflow: ellipsis; }
-.campo #base:read-only:hover { border-color: var(--rosa); }
+.campo-topo { gap: 10px; }
+.caminho { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Roboto Mono", monospace; }
+.campo .botao { margin-top: 2px; color: var(--texto); }
 .campo input:focus { outline: none; border-color: var(--rosa); }
 .lista { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .item { padding: 10px 12px 10px 14px; border-radius: var(--raio); background: var(--painel); border: 1px solid var(--borda); border-left: 4px solid transparent; cursor: pointer; transition: background 0.12s; }
@@ -88,7 +89,9 @@ code { background: var(--painel2); padding: 1px 6px; border-radius: 4px; font-fa
 .botao.grande:hover { background: var(--rosa); border-color: var(--rosa); }
 .botao.grande.tocando { box-shadow: 0 0 26px rgba(255, 0, 127, 0.55); }
 .botao.pequeno { padding: 6px 12px; font-size: 13px; }
-.botao.on { background: rgba(57, 255, 20, 0.12); color: var(--verde); border-color: var(--verde); font-weight: 600; }
+.botao.contorno { background: var(--fundo); border-color: var(--rosa); }
+.botao.contorno:hover { background: rgba(255, 0, 127, 0.14); }
+.botao.on, .botao.verde { background: rgba(57, 255, 20, 0.12); color: var(--verde); border-color: var(--verde); font-weight: 600; }
 .botao:disabled { opacity: 0.35; cursor: default; }
 .botao:disabled:hover { border-color: var(--borda); }
 .opcao { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; }
@@ -189,18 +192,25 @@ input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:focus-visib
   input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; }
   input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; }
 
-  .transporte { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr; align-items: center; gap: 6px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(18, 18, 18, 0.96); border-top: 1px solid var(--borda); backdrop-filter: blur(8px); }
+  .transporte { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 1.35fr repeat(3, minmax(0, 1fr)); align-items: center; gap: 6px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(18, 18, 18, 0.96); border-top: 1px solid var(--borda); backdrop-filter: blur(8px); }
   #parar { order: 1; }
   #metro { order: 2; }
-  #tocar { order: 3; }
-  #guia { order: 4; margin-left: 0; }
-  .transporte .opcao { order: 5; }
+  #voltar5 { order: 3; }
+  #tocar { order: 4; }
+  #avancar5 { order: 5; }
+  #guia { order: 6; margin-left: 0; }
+  .transporte .opcao { order: 7; }
   .transporte .botao { min-height: 56px; padding: 6px 2px; font-size: 12px; flex-direction: column; gap: 2px; }
   .transporte .botao.icone { padding: 6px 2px; }
   .botao.grande { min-height: 68px; min-width: 0; border-radius: 34px; padding: 0 4px; font-size: 13px; }
   .botao.grande svg { width: 28px; height: 28px; }
   .opcao { flex-direction: column; gap: 2px; font-size: 11px; text-align: center; }
   .opcao select { width: 100%; min-height: 40px; padding: 4px; font-size: 13px; }
+}
+
+@media (max-width: 560px) { /* sem espaço para os sete */
+  .transporte { grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr; }
+  #voltar5, #avancar5 { display: none; }
 }
 
 /* ---------- Preparar música ---------- */

@@ -12,6 +12,7 @@ Ele só existe por causa dos projetos abaixo. Cada um continua sob a própria li
 | zip | https://github.com/zip-rs/zip2 | MIT |
 | serde e serde_json | https://serde.rs | MIT ou Apache-2.0 |
 | cpal (saída de som) | https://github.com/RustAudio/cpal | Apache-2.0 |
+| libpulse-binding (saída de som no Linux) | https://github.com/jnqnfe/pulse-binding-rust | MIT ou Apache-2.0 |
 | trash (Lixeira) | https://github.com/Byron/trash-rs | MIT |
 | winreg | https://github.com/gentoo90/winreg-rs | MIT |
 | qrcode-generator 2.0.4 (desenho do QR Code Pix), © Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator | MIT |
@@ -50,6 +51,15 @@ O Editor usa estes projetos para separar e analisar as músicas. Eles ficam inst
 
 Se um dia esse ambiente Python for distribuído junto com o app, é preciso incluir os textos
 das licenças e cumprir as condições da LGPL (`soxr` e `lameenc`).
+
+## Versão para Linux (AppImage)
+
+No Linux o som sai pelo PulseAudio/PipeWire, com `libpulse-binding` e `libpulse-sys`
+(MIT ou Apache-2.0). O AppImage leva junto bibliotecas do sistema, como WebKitGTK, GTK, GLib,
+GStreamer, libsoup e libpulse. A maioria é LGPL-2.1 ou posterior, e as outras usam licenças
+livres (MIT, BSD, Zlib). Elas vão sem modificação, em arquivos separados (`usr/lib` dentro do
+AppImage), e podem ser trocadas por outras versões. O código-fonte está nos sites desses
+projetos e nos repositórios das distribuições Linux.
 
 ## Componentes MPL-2.0
 

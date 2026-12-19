@@ -28,14 +28,15 @@
         </div>
         <div class="campo">
           <div class="campo-topo">
-            <label for="base">Pasta da biblioteca</label>
+            <span id="baseCaminho" class="caminho"></span>
             <button id="alterarBase" class="ligacao" type="button" title="Escolher outra pasta para a biblioteca">Alterar…</button>
           </div>
-          <input id="base" type="text" spellcheck="false" />
+          <input id="base" type="hidden" />
+          <button id="abrirBase" class="botao pequeno contorno" type="button">Abrir pasta da biblioteca</button>
         </div>
         <div class="acoes-biblioteca">
           <button id="preparar" class="botao pequeno destaque">+ Preparar música</button>
-          <button id="abrirPitaya" class="botao pequeno" title="Traz para a biblioteca uma música salva em arquivo .pitaya">Abrir arquivo .pitaya</button>
+          <button id="abrirPitaya" class="botao pequeno verde" title="Traz para a biblioteca uma música salva em arquivo .pitaya">Abrir arquivo .pitaya</button>
         </div>
         <ul id="lista" class="lista"></ul>
         <div class="rodape">
@@ -98,7 +99,9 @@
 
           <div class="transporte">
             <button id="parar" class="botao icone" title="Voltar ao início" aria-label="Voltar ao início"></button>
+            <button id="voltar5" class="botao icone" title="Voltar 5 segundos" aria-label="Voltar 5 segundos"></button>
             <button id="tocar" class="botao grande"></button>
+            <button id="avancar5" class="botao icone" title="Avançar 5 segundos" aria-label="Avançar 5 segundos"></button>
             <label class="opcao">
               <span>Contagem</span>
               <select id="contagem">

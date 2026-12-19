@@ -1,6 +1,6 @@
 [package]
 name = "pitaya-app"
-version = "0.1.6"
+version = "0.1.7"
 description = "Pitaya Editor"
 authors = ["Rpjunior"]
 license = "MIT"
@@ -42,6 +42,10 @@ opt-level = 1
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "2.5.5"
 trash = "5.4.2"
+
+# Linux: saídas de som pelo PulseAudio (o PipeWire responde por ele), com o nome de cada aparelho
+[target.'cfg(target_os = "linux")'.dependencies]
+libpulse-binding = "2"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

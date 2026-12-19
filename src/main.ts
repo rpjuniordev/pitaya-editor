@@ -23,12 +23,20 @@ const CINZA_ONDA = "rgba(179, 179, 179, 0.38)";
 
 const svg = (corpo: string, tam = 20) =>
   `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="currentColor" aria-hidden="true">${corpo}</svg>`;
+/** Seta em volta de um 5: pular 5 segundos para trás ou para a frente. */
+function pulo(frente: boolean): string {
+  const seta = '<path d="M11.5 4.5a8 8 0 1 1-7.4 5M11.5 4.5 14.6 1.6M11.5 4.5l3.1 2.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  return svg((frente ? `<g transform="matrix(-1 0 0 1 24 0)">${seta}</g>` : seta) +
+    '<text x="12" y="16.2" text-anchor="middle" font-size="10" font-weight="700">5</text>', 26);
+}
 const ICONES = {
   tocar: svg('<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/>'),
   pausar: svg('<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>'),
   inicio: svg('<rect x="5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19 5.6v12.8a.8.8 0 0 1-1.25.66l-9-6.4a.8.8 0 0 1 0-1.32l9-6.4A.8.8 0 0 1 19 5.6Z"/>', 24),
   esquerda: svg('<path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', 16),
   direita: svg('<path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', 16),
+  voltar5: pulo(false),
+  avancar5: pulo(true),
   menu: svg('<path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>', 24),
   lixeira: svg('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.2 10.5v5.5M13.8 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>', 16),
   ouvir: svg('<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/>', 14),
@@ -107,6 +115,7 @@ async function conferirBiblioteca() {
 async function atualizarBiblioteca() {
   const base = baseAtual();
   localStorage.setItem("pitaya.base", base);
+  $("baseCaminho").textContent = $("baseCaminho").title = base;
   const itens = await chamar<ItemBiblioteca[]>("listar_biblioteca", { base });
   const lista = $("lista");
   lista.replaceChildren();
@@ -349,6 +358,15 @@ function desenharCartoes() {
 async function irParaParte(i: number) {
   if (!info) return;
   const t = Math.max(0, info.partes[i].inicio_s - (info.antecedencia_batidas * 60) / info.bpm);
+  await chamar("ir_para", { segundos: t });
+}
+
+/** Pula alguns segundos a partir de onde a música está, tocando ou parada. */
+async function pular(segundos: number) {
+  if (!info || !ultimoEstado) return;
+  const t = Math.min(info.duracao_s, Math.max(0, ultimoEstado.posicao_s + segundos));
+  ultimoEstado.posicao_s = t; // cliques seguidos somam
+  desenhar();
   await chamar("ir_para", { segundos: t });
 }
 
@@ -1118,16 +1136,13 @@ function perguntarBiblioteca(appimage: boolean): Promise<void> {
   });
 }
 
-/** No computador, clicar no endereço abre a pasta; para trocar de pasta há o botão "Alterar…". */
+/** "Abrir pasta da biblioteca" mostra a pasta no sistema; para trocar de pasta há o "Alterar…". */
 function iniciarPastas() {
   const base = $<HTMLInputElement>("base");
-  base.readOnly = true;
-  base.title = `Abrir esta pasta no ${GERENCIADOR}`;
+  $("abrirBase").title = `Abrir a pasta das músicas no ${GERENCIADOR}`;
   $("menuMostrar").textContent = `Mostrar no ${GERENCIADOR}`;
   document.querySelectorAll(".nome-lixeira").forEach((e) => { e.textContent = LIXEIRA; });
-  const abrir = () => void chamar("abrir_pasta", { caminho: baseAtual() });
-  base.addEventListener("click", abrir);
-  base.addEventListener("keydown", (ev) => { if (ev.key === "Enter") abrir(); });
+  $("abrirBase").addEventListener("click", () => void chamar("abrir_pasta", { caminho: baseAtual() }));
   $("alterarBase").addEventListener("click", async () => {
     if (preparando) { aviso("Espere a preparação da música terminar antes de trocar de pasta.", "aviso"); return; }
     const nova = await chamar<string | null>("escolher_biblioteca", { atual: baseAtual() });
@@ -1221,9 +1236,12 @@ function iniciarPitaya() {
 window.addEventListener("DOMContentLoaded", () => {
   const base = $<HTMLInputElement>("base");
   base.value = localStorage.getItem("pitaya.base") ?? basePadrao;
-  base.addEventListener("change", atualizarBiblioteca);
   window.addEventListener("focus", () => void conferirBiblioteca());
   $("parar").innerHTML = ICONES.inicio;
+  $("voltar5").innerHTML = ICONES.voltar5;
+  $("avancar5").innerHTML = ICONES.avancar5;
+  $("voltar5").addEventListener("click", () => void pular(-5));
+  $("avancar5").addEventListener("click", () => void pular(5));
   $("voltar").innerHTML = ICONES.menu;
   $("voltar").addEventListener("click", () => $("app").classList.remove("player-ativo"));
   if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("android");

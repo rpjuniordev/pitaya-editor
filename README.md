@@ -69,7 +69,7 @@ O Pitaya encontra essa pasta sozinho. Na primeira música é preciso internet, p
 
 ## Linux
 
-O código é o mesmo para Windows e Linux, mas a versão para Linux (AppImage) ainda não foi publicada.
+O código é o mesmo para Windows e Linux. Na página de [versões](../../releases), baixe o arquivo que termina em `.AppImage` da versão mais nova que tiver um, permita a execução nas propriedades do arquivo e abra.
 
 ## Compilar
 

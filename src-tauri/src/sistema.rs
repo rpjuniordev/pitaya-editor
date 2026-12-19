@@ -120,6 +120,7 @@ pub fn appimage() -> Option<PathBuf> {
 const DESKTOP: &str = "applications/pitaya-editor.desktop";
 
 /// Conteúdo do atalho do menu. Na linha Exec, aspas e símbolos especiais levam barra.
+/// A variável evita que o AppImageLauncher (BigLinux, Manjaro) pergunte a cada abertura.
 fn texto_do_atalho(programa: &str, icone: &str) -> String {
     let mut exec = String::new();
     for c in programa.chars() {
@@ -136,7 +137,7 @@ fn texto_do_atalho(programa: &str, icone: &str) -> String {
     }
     format!(
         "[Desktop Entry]\nType=Application\nName=Pitaya Editor\n\
-         Comment=Faixas separadas, metrônomo e voz guia\nExec=\"{exec}\" %f\nIcon={icone}\n\
+         Comment=Faixas separadas, metrônomo e voz guia\nExec=env APPIMAGELAUNCHER_DISABLE=1 \"{exec}\" %f\nIcon={icone}\n\
          Terminal=false\nCategories=AudioVideo;Audio;\nMimeType=application/x-pitaya;\n"
     )
 }
@@ -200,12 +201,12 @@ mod testes {
         atualizar_atalho(Path::new("/a/Pitaya.AppImage"), &dados);
         assert_eq!(ler(), "", "sem atalho, não cria sozinho");
         criar_atalho(Path::new("/home/a b/Pitaya-0.1.2.AppImage"), &dados).unwrap();
-        assert!(ler().contains("Exec=\"/home/a b/Pitaya-0.1.2.AppImage\" %f\n"), "{}", ler());
+        assert!(ler().contains("Exec=env APPIMAGELAUNCHER_DISABLE=1 \"/home/a b/Pitaya-0.1.2.AppImage\" %f\n"), "{}", ler());
         assert!(dados.join("mime/packages/pitaya-editor.xml").is_file());
         atualizar_atalho(Path::new("/novo/P.AppImage"), &dados);
-        assert!(ler().contains("Exec=\"/novo/P.AppImage\" %f\n"));
+        assert!(ler().contains("Exec=env APPIMAGELAUNCHER_DISABLE=1 \"/novo/P.AppImage\" %f\n"));
         std::fs::remove_dir_all(&dados).unwrap();
-        assert!(texto_do_atalho("/a$b%c", "i").contains("Exec=\"/a\\\\$b%%c\" %f"));
+        assert!(texto_do_atalho("/a$b%c", "i").contains("Exec=env APPIMAGELAUNCHER_DISABLE=1 \"/a\\\\$b%%c\" %f"));
     }
 
     /// Cancelar tem de derrubar também os processos abertos pelo processo principal.
