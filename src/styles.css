@@ -334,3 +334,21 @@ input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:focus-visib
 .apoio-dados code { color: var(--rosa); background: none; padding: 0; overflow-wrap: anywhere; user-select: all; }
 .apoio-fim { align-items: center; justify-content: space-between; font-size: 13px; }
 @media (max-width: 520px) { .apoio-pix { flex-direction: column; align-items: stretch; } .apoio-qr { align-self: center; } }
+
+/* ---------- faixas extras ---------- */
+.faixa-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mixer.tem-extras .faixa { grid-template-columns: 110px 1fr 56px 40px 40px 26px; }
+.faixa-editar { display: inline-flex; justify-content: center; padding: 5px; background: transparent; border: none; border-radius: 6px; color: var(--suave); cursor: pointer; }
+.faixa-editar:hover, .faixa-editar:focus-visible { color: var(--rosa); background: rgba(255, 0, 127, 0.14); }
+#adicionarFaixa { align-self: flex-start; }
+.android #adicionarFaixa, .android .faixa-editar { display: none; }
+.novas-lista { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+.novas-lista:empty { display: none; }
+.nova-faixa { display: grid; grid-template-columns: minmax(0, 1fr) 150px 30px; align-items: center; gap: 10px; font-size: 13px; }
+.nova-faixa > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; } /* o fim do nome diz o instrumento */
+.nova-faixa input, #faixaNome { background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: var(--raio); padding: 6px 8px; min-width: 0; }
+#novasProcurar { align-self: flex-start; }
+@media (max-width: 760px) {
+  .mixer.tem-extras .faixa { grid-template-columns: 1fr auto auto 52px 52px; grid-template-areas: "nome editar pct mudo solo" "vol vol vol mudo solo"; }
+  .faixa-editar { grid-area: editar; }
+}

@@ -349,6 +349,19 @@ def sugerir_partes(y, batidas, duracao, idx1, y_bateria=None, n_partes=None,
     return partes, bars[:-1]
 
 
+def faixas_com_extras(pasta, duracao):
+    """Faixas do template atual, se a pessoa acrescentou alguma no app (sax, metais...) e a
+    música é a mesma. Preparar de novo refaz a análise, mas não joga fora essas faixas."""
+    try:
+        antigo = json.loads((pasta / "template.json").read_text(encoding="utf-8"))
+        faixas = antigo["faixas"]
+        mesma = abs(antigo["duracao_s"] - duracao) < 0.05
+        inteiras = all((pasta / f["arquivo"]).is_file() for f in faixas)
+        return faixas if mesma and inteiras and any(f.get("extra") for f in faixas) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 # --------------------------------------------------------------- principal
 def main():
     ap = argparse.ArgumentParser(description="Pitaya - protótipo fase 1 (v2)")
@@ -399,6 +412,10 @@ def main():
                     "nome": NOMES_FAIXAS.get(nome, nome),
                     "arquivo": f"stems/{caminhos[nome].name}",
                 })
+        com_extras = faixas_com_extras(pasta, duracao)
+        if com_extras:
+            log("Mantendo as faixas que você acrescentou nesta música.")
+            faixas = com_extras
         d, _ = sf.read(str(caminhos["drums"]), dtype="float32", always_2d=True)
         y_bateria = d.T
         y_ritmo = y_bateria.copy()

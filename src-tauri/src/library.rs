@@ -33,6 +33,9 @@ struct FaixaArq {
     id: String,
     nome: String,
     arquivo: String,
+    /// acrescentada depois do preparo (ver `extras.rs`)
+    #[serde(default)]
+    extra: bool,
 }
 
 #[derive(Deserialize)]
@@ -80,6 +83,7 @@ struct TemplateArq {
 pub struct FaixaInfo {
     pub id: String,
     pub nome: String,
+    pub extra: bool,
 }
 
 #[derive(Serialize)]
@@ -389,7 +393,7 @@ pub fn carregar(pasta: &Path) -> Result<Carregada, String> {
         faixas: t
             .faixas
             .iter()
-            .map(|f| FaixaInfo { id: f.id.clone(), nome: f.nome.clone() })
+            .map(|f| FaixaInfo { id: f.id.clone(), nome: f.nome.clone(), extra: f.extra })
             .collect(),
         partes: t.partes.clone(),
         avisos,
@@ -409,13 +413,18 @@ pub fn salvar_partes(pasta: &Path, partes: &[Parte]) -> Result<(), String> {
     gravar_campos(pasta, &[("partes", serde_json::to_value(partes).map_err(|e| e.to_string())?)])
 }
 
-/// Troca só os campos dados no template.json; o resto do arquivo fica como está.
-fn gravar_campos(pasta: &Path, campos: &[(&str, serde_json::Value)]) -> Result<(), String> {
+/// O template.json inteiro, com os campos que este módulo não conhece.
+pub fn ler_json(pasta: &Path) -> Result<serde_json::Value, String> {
     let caminho = pasta.join("template.json");
     let texto = std::fs::read_to_string(&caminho)
         .map_err(|e| format!("Não consegui ler {}: {e}", caminho.display()))?;
-    let mut json: serde_json::Value = serde_json::from_str(&texto)
-        .map_err(|e| format!("template.json inválido: {e}"))?;
+    serde_json::from_str(&texto).map_err(|e| format!("template.json inválido: {e}"))
+}
+
+/// Troca só os campos dados no template.json; o resto do arquivo fica como está.
+pub fn gravar_campos(pasta: &Path, campos: &[(&str, serde_json::Value)]) -> Result<(), String> {
+    let caminho = pasta.join("template.json");
+    let mut json = ler_json(pasta)?;
     let bak = pasta.join("template.json.bak");
     if !bak.exists() {
         std::fs::copy(&caminho, &bak)

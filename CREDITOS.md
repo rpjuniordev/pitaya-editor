@@ -9,6 +9,7 @@ Ele só existe por causa dos projetos abaixo. Cada um continua sob a própria li
 |---|---|---|
 | Tauri e plugins oficiais | https://tauri.app | MIT ou Apache-2.0 |
 | Symphonia (leitura de áudio) | https://github.com/pdeljanov/Symphonia | MPL-2.0 |
+| flacenc (gravação das faixas extras em FLAC) | https://github.com/yotarok/flacenc-rs | Apache-2.0 |
 | zip | https://github.com/zip-rs/zip2 | MIT |
 | serde e serde_json | https://serde.rs | MIT ou Apache-2.0 |
 | cpal (saída de som) | https://github.com/RustAudio/cpal | Apache-2.0 |
@@ -68,7 +69,7 @@ Estes componentes são usados sem modificação, e o código-fonte deles está e
 
 ## Todas as bibliotecas Rust
 
-Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponíveis em https://crates.io.
+Versão para Windows, conforme o `Cargo.lock`. São 268 pacotes, todos disponíveis em https://crates.io.
 
 | Pacote | Versão | Licença |
 |---|---|---|
@@ -78,21 +79,24 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | alloc-stdlib | 0.3.0 | BSD-3-Clause |
 | anyhow | 1.0.105 | MIT OR Apache-2.0 |
 | arrayvec | 0.7.9 | MIT OR Apache-2.0 |
+| autocfg | 1.5.2 | Apache-2.0 OR MIT |
 | base64 | 0.23.1 | MIT OR Apache-2.0 |
 | bit-set | 0.11.1 | Apache-2.0 OR MIT |
 | bit-vec | 0.10.2 | Apache-2.0 OR MIT |
 | bitflags | 1.3.2 | MIT/Apache-2.0 |
 | bitflags | 2.13.2 | MIT OR Apache-2.0 |
 | block-buffer | 0.12.2 | MIT OR Apache-2.0 |
+| block-buffer | 0.10.4 | MIT OR Apache-2.0 |
 | brotli | 9.1.5 | BSD-3-Clause AND MIT |
 | brotli-decompressor | 6.4.2 | BSD-3-Clause/MIT |
+| built | 0.7.7 | MIT |
 | bumpalo | 3.20.4 | MIT OR Apache-2.0 |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT |
 | byteorder | 1.5.1 | Unlicense OR MIT |
 | bytes | 1.12.2 | MIT |
 | camino | 1.2.6 | MIT OR Apache-2.0 |
-| cargo_metadata | 0.23.1 | MIT |
 | cargo-platform | 0.3.3 | MIT OR Apache-2.0 |
+| cargo_metadata | 0.23.1 | MIT |
 | cfb | 0.14.0 | MIT |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 |
 | const-oid | 0.10.3 | Apache-2.0 OR MIT |
@@ -101,10 +105,13 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | core_detect | 1.0.0 | MIT/Apache-2.0 |
 | cpal | 0.15.3 | Apache-2.0 |
 | cpufeatures | 0.3.2 | MIT OR Apache-2.0 |
+| crc | 3.4.0 | MIT OR Apache-2.0 |
+| crc-catalog | 2.5.0 | MIT OR Apache-2.0 |
 | crc32fast | 1.5.6 | MIT OR Apache-2.0 |
 | crossbeam-channel | 0.5.17 | MIT OR Apache-2.0 |
 | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 |
 | crypto-common | 0.2.2 | MIT OR Apache-2.0 |
+| crypto-common | 0.1.7 | MIT OR Apache-2.0 |
 | cssparser | 0.38.0 | MPL-2.0 |
 | cssparser-macros | 0.7.1 | MPL-2.0 |
 | ctor | 1.0.14 | Apache-2.0 OR MIT |
@@ -116,6 +123,7 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | derive_more | 2.1.1 | MIT |
 | derive_more-impl | 2.1.1 | MIT |
 | digest | 0.11.3 | MIT OR Apache-2.0 |
+| digest | 0.10.7 | MIT OR Apache-2.0 |
 | dirs | 7.0.0 | MIT OR Apache-2.0 |
 | dirs-sys | 0.5.0 | MIT OR Apache-2.0 |
 | displaydoc | 0.2.7 | MIT OR Apache-2.0 |
@@ -131,15 +139,19 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | extended | 0.1.0 | MIT |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 |
+| flacenc | 0.5.1 | Apache-2.0 |
 | flate2 | 1.1.11 | MIT OR Apache-2.0 |
 | fnv | 1.0.7 | Apache-2.0 / MIT |
 | foldhash | 0.2.0 | Zlib |
 | form_urlencoded | 1.2.3 | MIT OR Apache-2.0 |
+| generic-array | 0.14.7 | MIT |
 | getrandom | 0.3.4 | MIT OR Apache-2.0 |
 | getrandom | 0.4.4 | MIT OR Apache-2.0 |
 | glob | 0.3.4 | MIT OR Apache-2.0 |
+| hash32 | 0.3.1 | MIT OR Apache-2.0 |
 | hashbrown | 0.12.3 | MIT OR Apache-2.0 |
 | hashbrown | 0.17.2 | MIT OR Apache-2.0 |
+| heapless | 0.8.0 | MIT OR Apache-2.0 |
 | heck | 0.5.0 | MIT OR Apache-2.0 |
 | html5ever | 0.40.1 | MIT OR Apache-2.0 |
 | http | 1.6.0 | MIT OR Apache-2.0 |
@@ -168,6 +180,7 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | lock_api | 0.4.14 | MIT OR Apache-2.0 |
 | log | 0.4.35 | MIT OR Apache-2.0 |
 | markup5ever | 0.40.0 | MIT OR Apache-2.0 |
+| md-5 | 0.10.6 | MIT OR Apache-2.0 |
 | memchr | 2.8.4 | Unlicense OR MIT |
 | mime | 0.3.18 | MIT OR Apache-2.0 |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
@@ -177,6 +190,7 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT |
 | new_debug_unreachable | 1.0.6 | MIT |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 |
+| num-traits | 0.2.19 | MIT OR Apache-2.0 |
 | open | 5.4.5 | MIT |
 | option-ext | 0.2.0 | MPL-2.0 |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 |
@@ -201,13 +215,16 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | regex-syntax | 0.8.12 | MIT OR Apache-2.0 |
 | rfd | 0.18.0 | MIT |
 | rustc-hash | 2.1.4 | Apache-2.0 OR MIT |
+| rustversion | 1.0.23 | MIT OR Apache-2.0 |
 | same-file | 1.0.6 | Unlicense/MIT |
 | schemars | 0.8.22 | MIT |
 | schemars_derive | 0.8.22 | MIT |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 |
 | selectors | 0.41.0 | MPL-2.0 |
 | semver | 1.0.28 | MIT OR Apache-2.0 |
+| seq-macro | 0.3.6 | MIT OR Apache-2.0 |
 | serde | 1.0.230 | MIT OR Apache-2.0 |
+| serde-untagged | 0.1.9 | MIT OR Apache-2.0 |
 | serde_core | 1.0.230 | MIT OR Apache-2.0 |
 | serde_derive | 1.0.230 | MIT OR Apache-2.0 |
 | serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 |
@@ -216,7 +233,6 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | serde_spanned | 1.1.3 | MIT OR Apache-2.0 |
 | serde_with | 3.25.0 | MIT OR Apache-2.0 |
 | serde_with_macros | 3.25.0 | MIT OR Apache-2.0 |
-| serde-untagged | 0.1.9 | MIT OR Apache-2.0 |
 | serialize-to-javascript | 0.1.2 | MIT OR Apache-2.0 |
 | serialize-to-javascript-impl | 0.1.2 | MIT OR Apache-2.0 |
 | servo_arc | 0.5.0 | MIT OR Apache-2.0 |
@@ -276,12 +292,13 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | unicode-segmentation | 1.14.0 | MIT OR Apache-2.0 |
 | url | 2.5.9 | MIT OR Apache-2.0 |
 | urlpattern | 0.6.0 | MIT |
-| utf_types | 1.0.0 | Apache-2.0 OR MIT |
 | utf8_iter | 1.1.0 | Apache-2.0 OR MIT |
+| utf_types | 1.0.0 | Apache-2.0 OR MIT |
 | uuid | 1.29.3 | Apache-2.0 OR MIT |
+| version_check | 0.9.5 | MIT/Apache-2.0 |
 | walkdir | 2.5.1 | Unlicense/MIT |
-| web_atoms | 0.3.0 | MIT OR Apache-2.0 |
 | web-time | 1.1.0 | MIT OR Apache-2.0 |
+| web_atoms | 0.3.0 | MIT OR Apache-2.0 |
 | webview2-com | 0.39.1 | MIT |
 | webview2-com-macros | 0.8.1 | MIT |
 | webview2-com-sys | 0.39.1 | MIT |
@@ -289,7 +306,6 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | window-vibrancy | 0.8.1 | Apache-2.0 OR MIT |
 | windows | 0.54.0 | MIT OR Apache-2.0 |
 | windows | 0.62.2 | MIT OR Apache-2.0 |
-| windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 |
 | windows-collections | 0.3.2 | MIT OR Apache-2.0 |
 | windows-core | 0.54.0 | MIT OR Apache-2.0 |
 | windows-core | 0.62.2 | MIT OR Apache-2.0 |
@@ -307,6 +323,7 @@ Versão para Windows, conforme o `Cargo.lock`. São 252 pacotes, todos disponív
 | windows-targets | 0.52.6 | MIT OR Apache-2.0 |
 | windows-threading | 0.2.1 | MIT OR Apache-2.0 |
 | windows-version | 0.1.7 | MIT OR Apache-2.0 |
+| windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 |
 | winnow | 1.0.5 | MIT |
 | winreg | 0.56.0 | MIT |
 | writeable | 0.6.4 | Unicode-3.0 |

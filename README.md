@@ -13,6 +13,7 @@ Para levar as músicas prontas no celular, use o [Pitaya Player](../../../pitaya
 
 - **Prepara a música** a partir de um arquivo de áudio: separa bateria, baixo, voz e outros instrumentos, encontra o BPM e sugere as partes.
 - **Mixer**: volume, solo e mudo em cada faixa, mais um volume geral.
+- **Faixas extras**: separou o sax, os metais ou as cordas em outro programa? Ponha na música com "+ Adicionar faixa"; o Pitaya acerta o tempo e tira esse som da faixa Outros.
 - **Metrônomo** alinhado à música, com contagem inicial e ajuste do tempo 1.
 - **Voz guia** que anuncia a próxima parte (verso, refrão, ponte...) e fala a contagem de entrada.
 - **Editor de partes**: renomear, dividir, juntar e arrastar.

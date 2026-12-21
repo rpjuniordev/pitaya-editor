@@ -95,8 +95,9 @@ pub fn nome_sugerido(titulo: &str) -> String {
 pub fn exportar(pasta: &Path, vozes: &[PathBuf], destino: &Path) -> Result<(), String> {
     let texto = std::fs::read_to_string(pasta.join("template.json"))
         .map_err(|e| format!("Não consegui ler o template.json: {e}"))?;
-    let tpl: Value =
+    let mut tpl: Value =
         serde_json::from_str(&texto).map_err(|e| format!("template.json inválido: {e}"))?;
+    crate::extras::para_exportar(&mut tpl);
     let faixas = arquivos_de_faixas(&tpl)?;
     let mut locutor: BTreeMap<String, PathBuf> = BTreeMap::new();
     for dir in vozes {
@@ -126,7 +127,7 @@ pub fn exportar(pasta: &Path, vozes: &[PathBuf], destino: &Path) -> Result<(), S
         z.start_file("pitaya.json", json).map_err(|e| erro(&e))?;
         z.write_all(&serde_json::to_vec_pretty(&man).map_err(|e| erro(&e))?).map_err(|e| erro(&e))?;
         z.start_file("template.json", json).map_err(|e| erro(&e))?;
-        z.write_all(texto.as_bytes()).map_err(|e| erro(&e))?;
+        z.write_all(&serde_json::to_vec_pretty(&tpl).map_err(|e| erro(&e))?).map_err(|e| erro(&e))?;
         let mut ja = HashSet::new();
         let stems = faixas.iter().map(|f| (f.clone(), pasta.join(f)));
         let falas = locutor.iter().map(|(n, p)| (format!("vozes/{n}"), p.clone()));

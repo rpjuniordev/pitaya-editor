@@ -121,6 +121,7 @@
             <button id="saidas" class="botao mini" title="Escolher por onde sai cada som">Saídas…</button>
           </div>
           <div id="mixer" class="mixer"></div>
+          <button id="adicionarFaixa" class="botao pequeno" type="button" title="Põe nesta música uma faixa pronta: sax, metais, cordas...">+ Adicionar faixa</button>
           <div id="mixerExtra" class="mixer">
             <div class="faixa utilitaria">
               <div class="faixa-nome">Metrônomo</div>
@@ -257,6 +258,44 @@
           </label>
           <p id="primeiraMsg" class="status erro"></p>
           <div class="prep-botoes"><button id="primeiraOk" class="botao pequeno destaque" autofocus>Começar</button></div>
+        </div>
+      </dialog>
+
+      <!-- faixas prontas de outro separador (sax, metais, cordas) -->
+      <dialog id="novas" class="prep">
+        <h2 id="novasTopo" title="Arraste para mover">Adicionar faixa</h2>
+        <div class="prep-corpo">
+          <p>Escolha as faixas prontas desta música (FLAC, MP3, WAV ou OGG). Também dá para arrastar os arquivos para cá.</p>
+          <div id="novasLista" class="novas-lista"></div>
+          <button id="novasProcurar" class="botao pequeno contorno" type="button" autofocus></button>
+          <datalist id="nomesFaixa"></datalist>
+          <label class="marcar">
+            <input id="novasDescontar" type="checkbox" />
+            <span>Tirar este som das faixas Outros e Voz, para não tocar dobrado</span>
+          </label>
+          <p class="suave">Desmarque só se a faixa não fizer parte da gravação, como um pad que você mesmo gravou.</p>
+          <p id="novasMsg" class="status"></p>
+          <div class="prep-botoes">
+            <button id="novasNao" class="botao pequeno" type="button">Cancelar</button>
+            <button id="novasSim" class="botao pequeno destaque" type="button">Adicionar</button>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="faixaDlg" class="prep">
+        <h2 id="faixaTopo" title="Arraste para mover">Faixa</h2>
+        <div class="prep-corpo">
+          <label class="campo">
+            <span>Nome</span>
+            <input id="faixaNome" type="text" maxlength="40" spellcheck="false" list="nomesFaixa" />
+          </label>
+          <p class="suave">Tirar da música manda o arquivo da faixa para a <span class="nome-lixeira">Lixeira do Windows</span>. O som dela volta para a faixa Outros.</p>
+          <p id="faixaMsg" class="status"></p>
+          <div class="prep-botoes">
+            <button id="faixaTirar" class="botao pequeno perigo" type="button">Tirar da música</button>
+            <button id="faixaNao" class="botao pequeno" type="button">Cancelar</button>
+            <button id="faixaSalvar" class="botao pequeno destaque" type="button">Salvar nome</button>
+          </div>
         </div>
       </dialog>
 

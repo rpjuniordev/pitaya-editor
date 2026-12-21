@@ -1,6 +1,7 @@
 // Pitaya - etapa 4: motor de áudio + vozes guia + editor de partes + "Preparar música".
 
 mod decode;
+mod extras;
 mod library;
 mod mixer;
 mod output;
@@ -175,6 +176,49 @@ fn estado(state: State<'_, AppState>) -> Result<Estado, String> {
         duracao_s: s.duration_s(),
         saida_caiu: s.saida_caiu(),
     })
+}
+
+// ------------------------------------------------------------ faixas extras
+/// Janela "Procurar" para uma ou mais faixas prontas (sax, metais, cordas...).
+#[tauri::command]
+async fn escolher_faixas(app: AppHandle, janela: tauri::WebviewWindow) -> Vec<extras::Sugestao> {
+    use tauri_plugin_dialog::DialogExt;
+    let dialogo = app
+        .dialog()
+        .file()
+        .set_title("Escolha as faixas para adicionar")
+        .add_filter("Áudio", &["flac", "mp3", "wav", "ogg"]);
+    #[cfg(desktop)]
+    let dialogo = dialogo.set_parent(&janela);
+    #[cfg(not(desktop))]
+    let _ = janela;
+    let arquivos = dialogo.blocking_pick_files().unwrap_or_default();
+    sugerir_faixas(arquivos.into_iter().filter_map(|a| a.into_path().ok()).map(|p| p.to_string_lossy().into_owned()).collect())
+}
+
+/// Nome provável de cada arquivo (também usado ao arrastar para a janela).
+#[tauri::command]
+fn sugerir_faixas(arquivos: Vec<String>) -> Vec<extras::Sugestao> {
+    arquivos.iter().map(|a| extras::sugerir(a)).collect()
+}
+
+#[tauri::command]
+async fn adicionar_faixas(pasta: String, novas: Vec<extras::Nova>, descontar: bool) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || extras::adicionar(Path::new(&pasta), &novas, descontar))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn remover_faixa(pasta: String, id: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || extras::remover(Path::new(&pasta), &id, &mandar_para_lixeira))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn renomear_faixa(pasta: String, id: String, nome: String) -> Result<(), String> {
+    extras::renomear(Path::new(&pasta), &id, &nome)
 }
 
 // ------------------------------------------------------------ preparar música
@@ -520,6 +564,11 @@ pub fn run() {
             mover_tempo_1,
             definir_guia,
             salvar_partes,
+            escolher_faixas,
+            sugerir_faixas,
+            adicionar_faixas,
+            remover_faixa,
+            renomear_faixa,
             estado,
             config_preparo,
             escolher_musica,

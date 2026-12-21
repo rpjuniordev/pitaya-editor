@@ -5,7 +5,7 @@ import { iniciarApoio } from "./apoio";
 import { iniciarSobre } from "./sobre";
 
 interface Parte { nome: string; inicio_s: number; fim_s: number; confianca: number; inicio_compasso: number }
-interface FaixaInfo { id: string; nome: string }
+interface FaixaInfo { id: string; nome: string; extra: boolean }
 interface InfoMusica {
   pasta: string; titulo: string; duracao_s: number; fim_audio_s: number;
   bpm: number; primeiro_tempo_idx: number; antecedencia_batidas: number;
@@ -39,6 +39,7 @@ const ICONES = {
   avancar5: pulo(true),
   menu: svg('<path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>', 24),
   lixeira: svg('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.2 10.5v5.5M13.8 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>', 16),
+  lapis: svg('<path d="M4.5 19.5l.9-4L16 4.9a1.9 1.9 0 0 1 2.7 0l.4.4a1.9 1.9 0 0 1 0 2.7L8.5 18.6l-4 .9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>', 16),
   ouvir: svg('<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/>', 14),
 };
 
@@ -211,7 +212,8 @@ function iniciarExclusao() {
   tornarArrastavel($<HTMLDialogElement>("excluir"), $("excluirTopo"));
 }
 
-async function abrirMusica(pasta: string, li?: HTMLElement) {
+/** `manter`: volume, mudo e solo por id de faixa (ao acrescentar ou tirar uma faixa). */
+async function abrirMusica(pasta: string, li?: HTMLElement, manter: Record<string, EstadoFaixa> = {}) {
   aviso("Carregando as faixas...");
   $("app").classList.add("player-ativo");
   const r = await chamar<InfoMusica>("carregar_musica", { pasta });
@@ -221,7 +223,7 @@ async function abrirMusica(pasta: string, li?: HTMLElement) {
   info = r;
   historico = [];
   atualizarDesfazer();
-  faixas = r.faixas.map(() => ({ volume: 1, mudo: false, solo: false }));
+  faixas = r.faixas.map((f) => manter[f.id] ?? { volume: 1, mudo: false, solo: false });
   montarPlayer();
   if (r.avisos.length > 0) aviso(`"${r.titulo}" pronta, mas: ${r.avisos[0]}`, "aviso");
   else aviso(`"${r.titulo}" pronta.`);
@@ -243,8 +245,9 @@ function montarPlayer() {
 
   const mixer = $("mixer");
   mixer.replaceChildren();
+  mixer.classList.toggle("tem-extras", info.faixas.some((f) => f.extra));
   info.faixas.forEach((f, i) => {
-    const vol = h("input", { type: "range", min: "0", max: "1.5", step: "0.01", value: "1" });
+    const vol = h("input", { type: "range", min: "0", max: "1.5", step: "0.01", value: String(faixas[i].volume) });
     const pct = h("span", { class: "pct" }, "100%");
     const mudo = h("button", { class: "botao mini", title: "Mudo" }, "M");
     const solo = h("button", { class: "botao mini", title: "Solo" }, "S");
@@ -258,13 +261,122 @@ function montarPlayer() {
     vol.addEventListener("input", atualizar);
     mudo.addEventListener("click", () => { faixas[i].mudo = !faixas[i].mudo; atualizar(); });
     solo.addEventListener("click", () => { faixas[i].solo = !faixas[i].solo; atualizar(); });
-    mixer.append(h("div", { class: "faixa" }, h("div", { class: "faixa-nome" }, f.nome), vol, pct, mudo, solo));
+    const linha = h("div", { class: "faixa" }, h("div", { class: "faixa-nome", title: f.nome }, f.nome), vol, pct, mudo, solo);
+    if (f.extra) {
+      const editar = h("button", { class: "faixa-editar", title: `Renomear ou tirar "${f.nome}"`, ariaLabel: `Renomear ou tirar ${f.nome}` });
+      editar.innerHTML = ICONES.lapis;
+      editar.addEventListener("click", () => abrirEdicaoFaixa(f));
+      linha.append(editar);
+    }
+    mixer.append(linha);
     mudo.classList.add("mudo");
     solo.classList.add("solo");
+    atualizar();
   });
   desenharPartes();
   preencherTodos();
   desenhar();
+}
+
+// ------------------------------------------------------------ faixas extras
+interface Sugestao { arquivo: string; nome: string }
+const NOMES_FAIXA = ["Sax", "Metais", "Cordas", "Trompete", "Trombone", "Flauta", "Piano", "Teclado", "Violão", "Guitarra", "Percussão", "Backing vocal"];
+let novas: Sugestao[] = [];
+let faixaEditada: FaixaInfo | null = null;
+let ocupadoFaixas = false;
+
+/** Recarrega a música sem perder os volumes que já estavam ajustados. */
+async function recarregarFaixas(pasta: string) {
+  if (info?.pasta !== pasta) return; // abriu outra música enquanto isto trabalhava
+  const antes = Object.fromEntries(info.faixas.map((f, i) => [f.id, faixas[i]]));
+  await abrirMusica(pasta, document.querySelector<HTMLElement>(".item.ativo") ?? undefined, antes);
+}
+
+function desenharNovas() {
+  $("novasLista").replaceChildren(...novas.map((n) => {
+    const nome = h("input", { type: "text", value: n.nome, maxLength: 40, spellcheck: false, ariaLabel: "Nome da faixa" });
+    nome.setAttribute("list", "nomesFaixa");
+    nome.addEventListener("input", () => { n.nome = nome.value; });
+    const tirar = h("button", { class: "item-excluir", type: "button", title: "Não adicionar este arquivo", ariaLabel: "Não adicionar este arquivo" }, "✕");
+    tirar.addEventListener("click", () => { novas = novas.filter((x) => x !== n); desenharNovas(); });
+    const arquivo = n.arquivo.replace(/^.*[\\/]/, "");
+    return h("div", { class: "nova-faixa" }, h("span", { title: n.arquivo }, arquivo), nome, tirar);
+  }));
+  $<HTMLButtonElement>("novasSim").disabled = novas.length === 0;
+  $("novasProcurar").textContent = novas.length ? "Escolher mais…" : "Escolher arquivos…";
+}
+function juntarNovas(lista: Sugestao[] | undefined) {
+  for (const s of lista ?? []) if (!novas.some((n) => n.arquivo === s.arquivo)) novas.push(s);
+  desenharNovas();
+}
+async function procurarFaixas() {
+  if (ocupadoFaixas) return;
+  juntarNovas(await chamar<Sugestao[]>("escolher_faixas"));
+}
+async function abrirNovas() {
+  if (!info || ocupadoFaixas) return;
+  novas = [];
+  $("novasMsg").textContent = "";
+  $<HTMLInputElement>("novasDescontar").checked = true;
+  desenharNovas();
+  $<HTMLDialogElement>("novas").showModal();
+}
+/** Mexe nas faixas da música aberta: uma coisa de cada vez, com a janela travada. */
+async function mexerNasFaixas(dlg: string, msg: string, trabalho: (pasta: string) => Promise<string>) {
+  if (!info || ocupadoFaixas) return;
+  const pasta = info.pasta;
+  if (preparando) { $(msg).textContent = "Espere a preparação da música terminar."; return; }
+  ocupadoFaixas = true;
+  const janela = $<HTMLDialogElement>(dlg);
+  const campos = [...janela.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button, input")].filter((c) => !c.disabled);
+  campos.forEach((c) => { c.disabled = true; });
+  $(msg).className = "status";
+  $(msg).textContent = "Trabalhando nas faixas… isso leva alguns segundos.";
+  try {
+    const fim = await trabalho(pasta);
+    janela.close();
+    await recarregarFaixas(pasta);
+    if (fim) aviso(fim, "aviso");
+  } catch (e) {
+    $(msg).className = "status erro";
+    $(msg).textContent = String(e);
+  } finally {
+    campos.forEach((c) => { c.disabled = false; });
+    ocupadoFaixas = false;
+  }
+}
+function abrirEdicaoFaixa(f: FaixaInfo) {
+  if (ocupadoFaixas) return;
+  faixaEditada = f;
+  $("faixaTopo").textContent = `Faixa "${f.nome}"`;
+  $<HTMLInputElement>("faixaNome").value = f.nome;
+  $("faixaMsg").textContent = "";
+  $<HTMLDialogElement>("faixaDlg").showModal();
+}
+function iniciarFaixasExtras() {
+  $("nomesFaixa").append(...NOMES_FAIXA.map((n) => h("option", { value: n })));
+  $("adicionarFaixa").addEventListener("click", () => void abrirNovas());
+  $("novasProcurar").addEventListener("click", () => void procurarFaixas());
+  $("novasNao").addEventListener("click", () => $<HTMLDialogElement>("novas").close());
+  $("novasSim").addEventListener("click", () => void mexerNasFaixas("novas", "novasMsg", async (pasta) => {
+    const descontar = $<HTMLInputElement>("novasDescontar").checked;
+    const avisos = await invoke<string[]>("adicionar_faixas", { pasta, novas, descontar });
+    return avisos.length ? `Pronto, mas: ${avisos.join(" ")}` : "";
+  }));
+  $("faixaNao").addEventListener("click", () => $<HTMLDialogElement>("faixaDlg").close());
+  $("faixaSalvar").addEventListener("click", () => void mexerNasFaixas("faixaDlg", "faixaMsg", async (pasta) => {
+    await invoke("renomear_faixa", { pasta, id: faixaEditada?.id, nome: $<HTMLInputElement>("faixaNome").value });
+    return "";
+  }));
+  $("faixaTirar").addEventListener("click", () => void mexerNasFaixas("faixaDlg", "faixaMsg", async (pasta) => {
+    await invoke("remover_faixa", { pasta, id: faixaEditada?.id });
+    return `"${faixaEditada?.nome}" saiu da música e foi para a ${LIXEIRA}.`;
+  }));
+  for (const [d, t] of [["novas", "novasTopo"], ["faixaDlg", "faixaTopo"]]) {
+    const dlg = $<HTMLDialogElement>(d);
+    dlg.addEventListener("cancel", (ev) => { if (ocupadoFaixas) ev.preventDefault(); }); // Esc no meio do trabalho
+    tornarArrastavel(dlg, $(t));
+  }
 }
 
 // linha do tempo + editor de partes
@@ -1053,6 +1165,12 @@ function iniciarEventosPreparo() {
   // arrastar um arquivo de áudio para a janela abre o "Preparar música" já preenchido
   void getCurrentWebview().onDragDropEvent((ev) => {
     if (ev.payload.type !== "drop") return;
+    if (ocupadoFaixas) return;
+    if ($<HTMLDialogElement>("novas").open) {
+      const audios = ev.payload.paths.filter((p) => EXT_AUDIO.test(p));
+      void chamar<Sugestao[]>("sugerir_faixas", { arquivos: audios }).then(juntarNovas);
+      return;
+    }
     const pronta = ev.payload.paths.find((p) => EXT_PITAYA.test(p));
     const arq = ev.payload.paths.find((p) => EXT_AUDIO.test(p));
     if (pronta) void abrirPitaya(pronta);
@@ -1245,7 +1363,7 @@ window.addEventListener("DOMContentLoaded", () => {
   $("voltar").innerHTML = ICONES.menu;
   $("voltar").addEventListener("click", () => $("app").classList.remove("player-ativo"));
   if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("android");
-  else { iniciarEventosPreparo(); iniciarExclusao(); iniciarPitaya(); iniciarPastas(); iniciarSaidas(); } // no Android o app é só player
+  else { iniciarEventosPreparo(); iniciarExclusao(); iniciarPitaya(); iniciarPastas(); iniciarSaidas(); iniciarFaixasExtras(); } // no Android o app é só player
   document.addEventListener("input", (ev) => {
     const alvo = ev.target as HTMLElement;
     if (alvo instanceof HTMLInputElement && alvo.type === "range") preencher(alvo);
